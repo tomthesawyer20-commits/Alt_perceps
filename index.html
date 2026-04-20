@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alt Perceps — Alternative Perceptions</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a14;
+      --surface: #12122a;
+      --accent1: #7b61ff;
+      --accent2: #ff61c7;
+      --accent3: #61f0ff;
+      --text: #e8e8ff;
+      --muted: #8888aa;
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.08);
+      --glow1: rgba(123,97,255,0.35);
+      --glow2: rgba(255,97,199,0.35);
+      --glow3: rgba(97,240,255,0.35);
+      --font: 'Segoe UI', system-ui, sans-serif;
+    }
+    html { scroll-behavior: smooth; font-family: var(--font); }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ────────────────────────────────────── */
+    #cursor {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent1);
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: screen;
+      transform: translate(-50%,-50%);
+      transition: transform .1s, width .2s, height .2s, background .2s;
+    }
+    #cursor-ring {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--accent1);
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .25s ease, width .3s, height .3s, border-color .3s;
+      opacity: 0.5;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor,
+    body:has(.card:hover) #cursor { width: 26px; height: 26px; background: var(--accent2); }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring,
+    body:has(.card:hover) #cursor-ring { width: 60px; height: 60px; border-color: var(--accent2); }
+
+    /* ── Nav ──────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(10,10,20,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--card-border);
+      transition: background .3s;
+    }
+    .nav-logo {
+      font-size: 1.3rem; font-weight: 700; letter-spacing: .05em;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: .9rem;
+      letter-spacing: .07em; text-transform: uppercase;
+      transition: color .2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 2px; background: var(--accent1); border-radius: 2px;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .25s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ── Hero ─────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 800px; }
+    .hero-eyebrow {
+      font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent3); margin-bottom: 1rem;
+      animation: fadeUp .8s ease both;
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem;
+      animation: fadeUp .8s .15s ease both;
+    }
+    .hero-title .grad {
+      background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--muted);
+      line-height: 1.7; max-width: 560px; margin: 0 auto 2.5rem;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .hero-buttons {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp .8s .45s ease both;
+    }
+    .btn {
+      padding: .85rem 2rem; border-radius: 3rem; font-size: 1rem;
+      font-weight: 600; border: none; cursor: none;
+      text-decoration: none; display: inline-flex; align-items: center;
+      gap: .5rem; transition: transform .2s, box-shadow .2s;
+      letter-spacing: .03em;
+    }
+    .btn:hover { transform: translateY(-3px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff;
+      box-shadow: 0 8px 30px var(--glow1);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 40px var(--glow2); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--card-border);
+      backdrop-filter: blur(8px);
+    }
+    .btn-secondary:hover { border-color: var(--accent1); color: var(--accent1); }
+
+    /* ── Section shells ───────────────────────────────────── */
+    section { padding: 6rem 2rem; }
+    .section-label {
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent1); margin-bottom: .75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+      max-width: 560px; margin-bottom: 3rem;
+    }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header .section-sub { margin: 0 auto 3rem; }
+
+    /* ── Concept grid (principles) ───────────────────────── */
+    #principles { background: var(--surface); }
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+      position: relative; overflow: hidden;
+      cursor: none;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 60% 20%, var(--glow1), transparent 70%);
+      opacity: 0; transition: opacity .4s;
+      border-radius: inherit;
+    }
+    .card:hover { transform: translateY(-6px); border-color: var(--accent1); }
+    .card:hover::before { opacity: 1; }
+    .card-icon {
+      font-size: 2.2rem; margin-bottom: 1.2rem;
+      display: block; line-height: 1;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: .6rem; }
+    .card-text { font-size: .95rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── Perspective shift demo ───────────────────────────── */
+    #demo {
+      text-align: center;
+    }
+    .demo-container {
+      max-width: 900px; margin: 0 auto;
+    }
+    .shift-wrapper {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .shift-btn {
+      padding: .6rem 1.4rem; border-radius: 2rem;
+      border: 1.5px solid var(--card-border);
+      background: transparent; color: var(--muted);
+      font-size: .9rem; letter-spacing: .04em; cursor: none;
+      transition: background .2s, color .2s, border-color .2s, transform .15s;
+    }
+    .shift-btn:hover, .shift-btn.active {
+      background: var(--accent1); color: #fff;
+      border-color: var(--accent1); transform: scale(1.05);
+    }
+    #demo-canvas-wrap {
+      position: relative; border-radius: 1.5rem; overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: #08081a;
+      aspect-ratio: 16/9;
+    }
+    #demo-canvas { width: 100%; height: 100%; display: block; }
+    .demo-caption {
+      margin-top: 1.25rem; font-size: .95rem; color: var(--muted);
+      min-height: 2.5em; transition: color .3s;
+    }
+
+    /* ── Illusion gallery ─────────────────────────────────── */
+    #illusions { background: var(--surface); }
+    .illusion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+    }
+    .illusion-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 1.25rem; overflow: hidden; cursor: none;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .illusion-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 50px var(--glow1);
+    }
+    .illusion-canvas-wrap {
+      position: relative; aspect-ratio: 1;
+    }
+    .illusion-canvas { width: 100%; height: 100%; display: block; }
+    .illusion-info { padding: 1.2rem 1.5rem; }
+    .illusion-title { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+    .illusion-desc { font-size: .88rem; color: var(--muted); line-height: 1.55; }
+
+    /* ── Quiz ─────────────────────────────────────────────── */
+    #quiz { text-align: center; }
+    .quiz-container {
+      max-width: 640px; margin: 0 auto;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 1.5rem; padding: 2.5rem;
+    }
+    .quiz-progress-bar {
+      height: 4px; background: var(--card-border);
+      border-radius: 2px; margin-bottom: 2rem; overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      border-radius: 2px; transition: width .5s ease;
+    }
+    .quiz-question {
+      font-size: 1.15rem; font-weight: 600; line-height: 1.5;
+      margin-bottom: 2rem; min-height: 3.5em;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 2rem; }
+    .quiz-option {
+      padding: .9rem 1.4rem; border-radius: .9rem;
+      border: 1.5px solid var(--card-border);
+      background: transparent; color: var(--text);
+      font-size: .95rem; text-align: left; cursor: none;
+      transition: background .2s, border-color .2s, transform .15s;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent1); background: rgba(123,97,255,.12);
+      transform: translateX(4px);
+    }
+    .quiz-option.correct { border-color: #4ade80; background: rgba(74,222,128,.12); }
+    .quiz-option.incorrect { border-color: #f87171; background: rgba(248,113,113,.12); }
+    .quiz-option:disabled { cursor: not-allowed; }
+    .quiz-feedback {
+      font-size: .92rem; color: var(--muted); margin-bottom: 1.5rem;
+      min-height: 2.5em; line-height: 1.55;
+    }
+    .quiz-counter { font-size: .82rem; color: var(--muted); letter-spacing: .06em; margin-bottom: .5rem; }
+    #quiz-score-screen { display: none; text-align: center; }
+    #quiz-score-screen .score-num {
+      font-size: 4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: .5rem;
+    }
+    #quiz-score-screen p { color: var(--muted); margin-bottom: 2rem; font-size: 1rem; }
+
+    /* ── Manifesto ────────────────────────────────────────── */
+    #manifesto {
+      position: relative; overflow: hidden; text-align: center;
+    }
+    #manifesto-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: .35; z-index: 0;
+    }
+    .manifesto-inner {
+      position: relative; z-index: 1; max-width: 760px; margin: 0 auto;
+    }
+    .manifesto-quote {
+      font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 600;
+      line-height: 1.6; margin-bottom: 2rem;
+      color: var(--text);
+    }
+    .manifesto-quote em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .manifesto-author { color: var(--muted); font-size: .95rem; letter-spacing: .07em; }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    footer {
+      background: var(--surface); padding: 2.5rem 2rem;
+      text-align: center; border-top: 1px solid var(--card-border);
+      color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--accent1); text-decoration: none; }
+
+    /* ── Animations ───────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── Scrollbar ────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 3px; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      nav { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#hero" class="nav-logo">Alt Perceps</a>
+  <ul class="nav-links">
+    <li><a href="#principles">Principles</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#illusions">Illusions</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#manifesto">Manifesto</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">A new fundamental concept</p>
+    <h1 class="hero-title">
+      <span class="grad">Alternative</span><br>Perceptions
+    </h1>
+    <p class="hero-sub">
+      Reality is not a fixed stage — it is a dynamic dance between observer and observed.
+      <em>Alt Perceps</em> explores how shifting your vantage point transforms everything you know.
+    </p>
+    <div class="hero-buttons">
+      <a href="#principles" class="btn btn-primary">Explore the concept ↓</a>
+      <a href="#quiz" class="btn btn-secondary">Take the quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRINCIPLES ────────────────────────────────────────── -->
+<section id="principles">
+  <div class="section-header reveal">
+    <p class="section-label">Core ideas</p>
+    <h2 class="section-title">The Six Pillars</h2>
+    <p class="section-sub">Every fundamental insight of Alt Perceps rests on these interconnected pillars.</p>
+  </div>
+  <div class="principles-grid">
+    <div class="card reveal">
+      <span class="card-icon">👁️</span>
+      <h3 class="card-title">Observer-Dependency</h3>
+      <p class="card-text">No phenomenon exists in isolation from the observer. Every measurement, every experience, is a co-creation between mind and world.</p>
+    </div>
+    <div class="card reveal">
+      <span class="card-icon">🔄</span>
+      <h3 class="card-title">Context Inversion</h3>
+      <p class="card-text">What is foreground and what is background can always be flipped. Assumptions made in one frame become conclusions in another.</p>
+    </div>
+    <div class="card reveal">
+      <span class="card-icon">🌐</span>
+      <h3 class="card-title">Multi-Frame Reality</h3>
+      <p class="card-text">Reality is the superposition of all valid frames simultaneously. No single frame is more "true" — only more or less useful for a given purpose.</p>
+    </div>
+    <div class="card reveal">
+      <span class="card-icon">♾️</span>
+      <h3 class="card-title">Scale Invariance</h3>
+      <p class="card-text">The patterns that govern perception at the human scale echo at the quantum and cosmic scales. Alt Perceps is a fractal principle.</p>
+    </div>
+    <div class="card reveal">
+      <span class="card-icon">🔗</span>
+      <h3 class="card-title">Relational Truth</h3>
+      <p class="card-text">Truth is not a property of isolated facts but of the relationships between them. Change the relation, change the truth.</p>
+    </div>
+    <div class="card reveal">
+      <span class="card-icon">🌀</span>
+      <h3 class="card-title">Recursive Insight</h3>
+      <p class="card-text">Applying Alt Perceps to itself reveals new layers. Thinking about thinking about thinking — each loop unlocks a deeper understanding.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── DEMO ───────────────────────────────────────────────── -->
+<section id="demo">
+  <div class="demo-container">
+    <div class="section-header reveal">
+      <p class="section-label">Interactive demo</p>
+      <h2 class="section-title">Shift Your Frame</h2>
+      <p class="section-sub">Choose a perspective mode below and watch the same underlying data transform.</p>
+    </div>
+    <div class="shift-wrapper reveal">
+      <button class="shift-btn active" data-mode="orbit">Orbit</button>
+      <button class="shift-btn" data-mode="wave">Wave Field</button>
+      <button class="shift-btn" data-mode="lattice">Lattice</button>
+      <button class="shift-btn" data-mode="swarm">Swarm</button>
+      <button class="shift-btn" data-mode="fractal">Fractal</button>
+    </div>
+    <div id="demo-canvas-wrap" class="reveal">
+      <canvas id="demo-canvas"></canvas>
+    </div>
+    <p class="demo-caption reveal" id="demo-caption">
+      Orbit mode — particles rotate in nested shells, revealing orbital structure.
+    </p>
+  </div>
+</section>
+
+<!-- ─── ILLUSIONS ─────────────────────────────────────────── -->
+<section id="illusions">
+  <div class="section-header reveal">
+    <p class="section-label">Perception labs</p>
+    <h2 class="section-title">Visual Paradoxes</h2>
+    <p class="section-sub">These classic illusions demonstrate how dramatically perception diverges from physical reality.</p>
+  </div>
+  <div class="illusion-grid">
+    <div class="illusion-card reveal">
+      <div class="illusion-canvas-wrap">
+        <canvas class="illusion-canvas" data-illusion="checker"></canvas>
+      </div>
+      <div class="illusion-info">
+        <p class="illusion-title">Checker Shadow</p>
+        <p class="illusion-desc">Squares A and B are identical shades of grey. Context — the cast shadow — tricks your visual cortex.</p>
+      </div>
+    </div>
+    <div class="illusion-card reveal">
+      <div class="illusion-canvas-wrap">
+        <canvas class="illusion-canvas" data-illusion="spinning"></canvas>
+      </div>
+      <div class="illusion-info">
+        <p class="illusion-title">Spinning Silhouette</p>
+        <p class="illusion-desc">Which direction is she spinning? Your brain chooses, and you can learn to switch it at will.</p>
+      </div>
+    </div>
+    <div class="illusion-card reveal">
+      <div class="illusion-canvas-wrap">
+        <canvas class="illusion-canvas" data-illusion="rubin"></canvas>
+      </div>
+      <div class="illusion-info">
+        <p class="illusion-title">Figure–Ground</p>
+        <p class="illusion-desc">Two faces or a vase? Hover to oscillate between the two interpretations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUIZ ───────────────────────────────────────────────── -->
+<section id="quiz">
+  <div class="section-header reveal">
+    <p class="section-label">Test yourself</p>
+    <h2 class="section-title">Perception Quiz</h2>
+    <p class="section-sub">How deeply have you absorbed the concept? Five questions — no wrong answers, only new frames.</p>
+  </div>
+  <div class="quiz-container reveal">
+    <div id="quiz-main">
+      <p class="quiz-counter" id="quiz-counter">Question 1 of 5</p>
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+      </div>
+      <p class="quiz-question" id="quiz-question"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+      <p class="quiz-feedback" id="quiz-feedback"></p>
+      <button class="btn btn-primary" id="quiz-next" style="display:none">Next question →</button>
+    </div>
+    <div id="quiz-score-screen">
+      <div class="score-num" id="quiz-final-score">0/5</div>
+      <p id="quiz-final-msg"></p>
+      <button class="btn btn-primary" id="quiz-restart">Explore again ↺</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MANIFESTO ─────────────────────────────────────────── -->
+<section id="manifesto">
+  <canvas id="manifesto-canvas"></canvas>
+  <div class="manifesto-inner reveal">
+    <p class="section-label" style="text-align:center">The manifesto</p>
+    <blockquote class="manifesto-quote">
+      "The universe does not have a <em>preferred viewpoint</em>.<br>
+      Every observer constructs a <em>valid reality</em>.<br>
+      The key to wisdom is not finding the one true frame —<br>
+      it is learning to move <em>freely between all of them</em>."
+    </blockquote>
+    <p class="manifesto-author">— Alt Perceps, Principle Zero</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────── -->
+<footer>
+  <p>Alt Perceps &mdash; <em>Alternative Perceptions</em> &mdash; An open framework for multi-frame reality</p>
+  <p style="margin-top:.5rem">
+    <a href="https://github.com/tomthesawyer20-commits/Alt_perceps">GitHub</a>
+  </p>
+</footer>
+
+<script>
+/* ================================================================
+   CURSOR
+================================================================ */
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  rx += (mx - rx) * 0.18;
+  ry += (my - ry) * 0.18;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  curRing.style.left = rx + 'px'; curRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ================================================================
+   INTERSECTION OBSERVER for .reveal
+================================================================ */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ================================================================
+   HERO CANVAS — particle warp
+================================================================ */
+(function heroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const N = 180;
+  for (let i = 0; i < N; i++) particles.push({
+    x: Math.random() * 1, y: Math.random() * 1,
+    vx: (Math.random() - .5) * .0004, vy: (Math.random() - .5) * .0004,
+    r: Math.random() * 2 + .5,
+    hue: Math.random() * 60 + 240,
+    alpha: Math.random() * .6 + .2,
+  });
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.005;
+    // background gradient
+    const bg = ctx.createRadialGradient(W*.5, H*.5, 0, W*.5, H*.5, Math.max(W,H)*.7);
+    bg.addColorStop(0, 'rgba(30,20,70,.6)');
+    bg.addColorStop(1, 'rgba(10,10,20,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+    particles.forEach(p => {
+      p.x += p.vx + Math.sin(t + p.y * 8) * .0001;
+      p.y += p.vy + Math.cos(t + p.x * 8) * .0001;
+      if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+      if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+      const px = p.x * W, py = p.y * H;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue},90%,70%,${p.alpha})`;
+      ctx.fill();
+    });
+    // draw connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = (a.x - b.x) * W, dy = (a.y - b.y) * H;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 90) {
+          ctx.beginPath();
+          ctx.moveTo(a.x*W, a.y*H); ctx.lineTo(b.x*W, b.y*H);
+          ctx.strokeStyle = `rgba(123,97,255,${(1-dist/90)*.15})`;
+          ctx.lineWidth = .5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ================================================================
+   DEMO CANVAS — multiple visualisation modes
+================================================================ */
+(function demoCanvas() {
+  const wrap = document.getElementById('demo-canvas-wrap');
+  const canvas = document.getElementById('demo-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+  let currentMode = 'orbit';
+
+  const captions = {
+    orbit:   'Orbit mode — particles rotate in nested shells, revealing orbital structure.',
+    wave:    'Wave Field — the same particles now show constructive and destructive interference.',
+    lattice: 'Lattice mode — an ordered crystal emerges; structure from identical rules.',
+    swarm:   'Swarm mode — local rules produce global patterns. No leader, pure emergence.',
+    fractal: 'Fractal mode — zoom reveals infinite self-similarity at every scale.',
+  };
+
+  function resize() {
+    W = canvas.width = wrap.offsetWidth;
+    H = canvas.height = wrap.offsetHeight;
+  }
+  window.addEventListener('resize', () => { resize(); });
+  resize();
+
+  document.querySelectorAll('.shift-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      document.getElementById('demo-caption').textContent = captions[currentMode];
+      t = 0;
+    });
+  });
+
+  /* -- Orbit particles */
+  const OP = [];
+  for (let i = 0; i < 120; i++) {
+    const shell = Math.floor(Math.random() * 5) + 1;
+    OP.push({
+      shell, angle: Math.random() * Math.PI * 2,
+      speed: (0.002 + Math.random() * 0.003) * (Math.random() < .5 ? 1 : -1),
+      hue: 210 + shell * 25,
+    });
+  }
+
+  /* -- Swarm particles */
+  const SP = [];
+  for (let i = 0; i < 150; i++) {
+    SP.push({
+      x: Math.random() * 800, y: Math.random() * 450,
+      vx: (Math.random()-.5)*2, vy: (Math.random()-.5)*2,
+      hue: 270 + Math.random()*90,
+    });
+  }
+
+  function drawOrbit() {
+    ctx.fillStyle = 'rgba(8,8,26,.25)'; ctx.fillRect(0,0,W,H);
+    const cx = W/2, cy = H/2;
+    OP.forEach((p, i) => {
+      p.angle += p.speed;
+      const rad = p.shell * Math.min(W,H) / 14;
+      const x = cx + Math.cos(p.angle) * rad;
+      const y = cy + Math.sin(p.angle) * rad * 0.4;
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue},90%,70%,.85)`;
+      ctx.fill();
+    });
+    // nucleus
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22);
+    g.addColorStop(0, '#fff'); g.addColorStop(.4, '#a78bfa'); g.addColorStop(1, 'transparent');
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+  }
+
+  function drawWave() {
+    ctx.fillStyle = 'rgba(8,8,26,.3)'; ctx.fillRect(0,0,W,H);
+    for (let x = 0; x < W; x += 8) {
+      for (let y = 0; y < H; y += 8) {
+        const d1 = Math.sqrt((x-W*.3)**2 + (y-H*.5)**2);
+        const d2 = Math.sqrt((x-W*.7)**2 + (y-H*.5)**2);
+        const v = Math.sin(d1*.07 - t*4) + Math.sin(d2*.07 - t*4);
+        const hue = 200 + v * 40;
+        const alpha = 0.4 + v * 0.2;
+        ctx.fillStyle = `hsla(${hue},90%,65%,${alpha})`;
+        ctx.fillRect(x, y, 7, 7);
+      }
+    }
+  }
+
+  function drawLattice() {
+    ctx.fillStyle = 'rgba(8,8,26,.3)'; ctx.fillRect(0,0,W,H);
+    const spacing = 45;
+    const cols = Math.ceil(W/spacing)+1, rows = Math.ceil(H/spacing)+1;
+    const offX = -(t*20 % spacing), offY = 0;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const x = offX + c*spacing, y = offY + r*spacing;
+        const pulse = Math.sin(t*2 + (c+r)*0.4) * 0.5 + 0.5;
+        const hue = 220 + pulse * 60;
+        ctx.beginPath(); ctx.arc(x, y, 3 + pulse*3, 0, Math.PI*2);
+        ctx.fillStyle = `hsla(${hue},90%,70%,${0.4+pulse*0.5})`;
+        ctx.fill();
+        // bonds
+        if (c > 0) {
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x-spacing, y);
+          ctx.strokeStyle = `rgba(123,97,255,${.15+pulse*.15})`; ctx.lineWidth=1; ctx.stroke();
+        }
+        if (r > 0) {
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x, y-spacing);
+          ctx.strokeStyle = `rgba(97,240,255,${.15+pulse*.15})`; ctx.lineWidth=1; ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawSwarm() {
+    ctx.fillStyle = 'rgba(8,8,26,.18)'; ctx.fillRect(0,0,W,H);
+    SP.forEach(p => {
+      // Boids-lite: steer toward center of nearby
+      let ax=0, ay=0, count=0;
+      SP.forEach(q => {
+        if (q===p) return;
+        const dx=q.x-p.x, dy=q.y-p.y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if (d<60 && d>0) { ax+=dx/d; ay+=dy/d; count++; }
+      });
+      if (count) { p.vx += ax/count*.03; p.vy += ay/count*.03; }
+      const speed = Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+      if (speed > 2) { p.vx=p.vx/speed*2; p.vy=p.vy/speed*2; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0) { p.x=0; p.vx*=-1; } if (p.x>W) { p.x=W; p.vx*=-1; }
+      if (p.y<0) { p.y=0; p.vy*=-1; } if (p.y>H) { p.y=H; p.vy*=-1; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue},90%,70%,.8)`;
+      ctx.fill();
+    });
+  }
+
+  function drawFractal() {
+    ctx.fillStyle = '#08081a'; ctx.fillRect(0,0,W,H);
+    const zoom = 2.5 + Math.sin(t*.3)*.5;
+    const centerX = -.5 + Math.sin(t*.1)*.15;
+    const centerY = Math.cos(t*.1)*.1;
+    const iData = ctx.createImageData(W, H);
+    const d = iData.data;
+    for (let px = 0; px < W; px++) {
+      for (let py = 0; py < H; py++) {
+        let zx = (px/W - .5) * zoom + centerX;
+        let zy = (py/H - .5) * zoom + centerY;
+        const cx2 = zx, cy2 = zy;
+        let iter = 0, maxIter = 64;
+        while (zx*zx+zy*zy < 4 && iter < maxIter) {
+          const tmp = zx*zx - zy*zy + cx2;
+          zy = 2*zx*zy + cy2; zx = tmp; iter++;
+        }
+        const idx = (py*W+px)*4;
+        if (iter === maxIter) { d[idx]=8; d[idx+1]=8; d[idx+2]=26; d[idx+3]=255; }
+        else {
+          const c = iter/maxIter;
+          d[idx]   = Math.floor(123*c+50*(1-c));
+          d[idx+1] = Math.floor(97*c);
+          d[idx+2] = Math.floor(255*c+97*(1-c));
+          d[idx+3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(iData, 0, 0);
+  }
+
+  const drawFns = { orbit: drawOrbit, wave: drawWave, lattice: drawLattice, swarm: drawSwarm, fractal: drawFractal };
+
+  function loop() {
+    drawFns[currentMode]();
+    t += 0.016;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ================================================================
+   ILLUSION CANVASES
+================================================================ */
+(function illusions() {
+
+  /* ---- Checker Shadow ---- */
+  const checkerCanvas = document.querySelector('[data-illusion="checker"]');
+  if (checkerCanvas) {
+    const ctx = checkerCanvas.getContext('2d');
+    function drawChecker() {
+      const sz = checkerCanvas.parentElement.offsetWidth;
+      checkerCanvas.width = sz; checkerCanvas.height = sz;
+      const cs = sz / 8;
+      // draw checkerboard
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#fff' : '#000';
+          ctx.fillRect(c*cs, r*cs, cs, cs);
+        }
+      }
+      // draw shadow
+      ctx.save();
+      const sg = ctx.createLinearGradient(sz*.3, 0, sz*.8, sz);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(.35, 'rgba(0,0,0,.52)');
+      sg.addColorStop(.65, 'rgba(0,0,0,.52)');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, sz, sz); ctx.restore();
+      // labels
+      ctx.font = `bold ${cs*.5}px sans-serif`;
+      ctx.fillStyle = '#ff4444'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('A', 1.5*cs, 0.5*cs);
+      ctx.fillText('B', 4.5*cs, 4.5*cs);
+    }
+    drawChecker();
+    window.addEventListener('resize', drawChecker);
+  }
+
+  /* ---- Spinning Silhouette (SVG-drawn on canvas) ---- */
+  const spinCanvas = document.querySelector('[data-illusion="spinning"]');
+  if (spinCanvas) {
+    const ctx = spinCanvas.getContext('2d');
+    let ang = 0;
+    function drawSpin() {
+      const sz = spinCanvas.parentElement.offsetWidth;
+      spinCanvas.width = sz; spinCanvas.height = sz;
+      ctx.clearRect(0, 0, sz, sz);
+      const cx = sz/2, cy = sz/2;
+      // silhouette using bezier curves
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const s = sz * .35;
+      ctx.beginPath();
+      // head
+      ctx.arc(0, -s*.75, s*.18, 0, Math.PI*2);
+      ctx.fillStyle = '#c471f5'; ctx.fill();
+      // body
+      ctx.beginPath();
+      ctx.moveTo(-s*.12, -s*.55);
+      ctx.bezierCurveTo(-s*.3, -s*.1, -s*.35, s*.3, -s*.18, s*.55);
+      ctx.lineTo(s*.18, s*.55);
+      ctx.bezierCurveTo(s*.35, s*.3, s*.3, -s*.1, s*.12, -s*.55);
+      ctx.closePath(); ctx.fill();
+      // arms
+      ctx.beginPath();
+      ctx.moveTo(-s*.12, -s*.3);
+      ctx.bezierCurveTo(-s*.6, -s*.4, -s*.7, -s*.1, -s*.5, s*.1);
+      ctx.lineTo(-s*.35, s*.05);
+      ctx.bezierCurveTo(-s*.5, -s*.08, -s*.4, -s*.28, -s*.14, -s*.22);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s*.12, -s*.3);
+      ctx.bezierCurveTo(s*.6, -s*.4, s*.7, -s*.1, s*.5, s*.1);
+      ctx.lineTo(s*.35, s*.05);
+      ctx.bezierCurveTo(s*.5, -s*.08, s*.4, -s*.28, s*.14, -s*.22);
+      ctx.closePath(); ctx.fill();
+      // legs
+      ctx.beginPath();
+      ctx.moveTo(-s*.12, s*.5); ctx.bezierCurveTo(-s*.2, s*.8, -s*.05, s, -s*.05, s);
+      ctx.lineTo(s*.05, s); ctx.bezierCurveTo(s*.05, s, s*.15, s*.8, s*.05, s*.5);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s*.05, s*.5); ctx.bezierCurveTo(s*.15, s*.8, s*.25, s, s*.25, s);
+      ctx.lineTo(s*.35, s); ctx.bezierCurveTo(s*.35, s, s*.28, s*.8, s*.18, s*.5);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ang += 0.018;
+      requestAnimationFrame(drawSpin);
+    }
+    drawSpin();
+    window.addEventListener('resize', () => { spinCanvas.width = spinCanvas.parentElement.offsetWidth; });
+  }
+
+  /* ---- Rubin Vase / Figure–Ground ---- */
+  const rubinCanvas = document.querySelector('[data-illusion="rubin"]');
+  if (rubinCanvas) {
+    let t2 = 0;
+    const ctx = rubinCanvas.getContext('2d');
+    function drawRubin() {
+      const sz = rubinCanvas.parentElement.offsetWidth;
+      rubinCanvas.width = sz; rubinCanvas.height = sz;
+      const cx = sz/2, cy = sz/2;
+      ctx.clearRect(0, 0, sz, sz);
+      const phase = (Math.sin(t2) + 1) / 2; // 0→1→0 oscillation
+      // background colour oscillates between face-colour and vase-colour
+      const bg = `rgb(${Math.round(10+phase*220)},${Math.round(10+phase*90)},${Math.round(20+phase*30)})`;
+      const fg = `rgb(${Math.round(230-phase*220)},${Math.round(100-phase*90)},${Math.round(30-phase*10)})`;
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, sz, sz);
+      // Vase / two faces path
+      const w = sz*.55, h = sz*.72;
+      ctx.beginPath();
+      ctx.moveTo(cx - w*.5, cy - h*.5);
+      ctx.bezierCurveTo(cx - w*.5, cy - h*.3, cx - w*.15, cy - h*.15, cx, cy);
+      ctx.bezierCurveTo(cx + w*.15, cy - h*.15, cx + w*.5, cy - h*.3, cx + w*.5, cy - h*.5);
+      ctx.lineTo(cx + w*.5, cy - h*.5);
+      // top of vase
+      ctx.bezierCurveTo(cx + w*.4, cy - h*.55, cx + w*.2, cy - h*.6, cx, cy - h*.6);
+      ctx.bezierCurveTo(cx - w*.2, cy - h*.6, cx - w*.4, cy - h*.55, cx - w*.5, cy - h*.5);
+      // right profile lower
+      ctx.moveTo(cx + w*.5, cy - h*.5);
+      ctx.bezierCurveTo(cx + w*.5, cy - h*.3, cx + w*.15, cy - h*.15, cx, cy);
+      ctx.bezierCurveTo(cx + w*.15, cy + h*.15, cx + w*.5, cy + h*.3, cx + w*.5, cy + h*.5);
+      // bottom
+      ctx.lineTo(cx - w*.5, cy + h*.5);
+      ctx.bezierCurveTo(cx - w*.5, cy + h*.3, cx - w*.15, cy + h*.15, cx, cy);
+      ctx.bezierCurveTo(cx - w*.15, cy - h*.15, cx - w*.5, cy - h*.3, cx - w*.5, cy - h*.5);
+      ctx.closePath();
+      ctx.fillStyle = fg; ctx.fill();
+      t2 += 0.008;
+      requestAnimationFrame(drawRubin);
+    }
+    drawRubin();
+    rubinCanvas.parentElement.parentElement.addEventListener('mouseenter', () => { t2 += 0.8; });
+    window.addEventListener('resize', () => { rubinCanvas.width = rubinCanvas.parentElement.offsetWidth; });
+  }
+})();
+
+/* ================================================================
+   QUIZ
+================================================================ */
+(function quiz() {
+  const questions = [
+    {
+      q: "According to Alt Perceps, which of these statements is closest to truth?",
+      options: [
+        "There is one objective reality that all observers share equally.",
+        "Reality is co-created between the observer and the observed.",
+        "Perception is always a distortion of objective facts.",
+        "Only scientific instruments can reveal true reality.",
+      ],
+      correct: 1,
+      feedback: "Correct! Observer-dependency is Pillar 1: every phenomenon is a co-creation.",
+    },
+    {
+      q: "Context Inversion means that…",
+      options: [
+        "Background and foreground can always be swapped without changing meaning.",
+        "Science should invert its hypotheses regularly.",
+        "What we treat as assumption in one frame becomes conclusion in another.",
+        "Colours look different in different contexts.",
+      ],
+      correct: 2,
+      feedback: "Spot on! Assumptions in one frame become conclusions in another — the core of Context Inversion.",
+    },
+    {
+      q: "Why does Alt Perceps claim no single frame is 'more true'?",
+      options: [
+        "Because all opinions are equally valid in society.",
+        "Because truth is purely subjective and meaningless.",
+        "Because reality is the superposition of all valid frames simultaneously.",
+        "Because physics has proven reality doesn't exist.",
+      ],
+      correct: 2,
+      feedback: "Yes — Multi-Frame Reality (Pillar 3): each frame is valid, differing only in usefulness.",
+    },
+    {
+      q: "The Checker Shadow illusion illustrates which Alt Perceps pillar?",
+      options: [
+        "Scale Invariance",
+        "Observer-Dependency — the brain's context-dependent processing overrides raw data.",
+        "Recursive Insight",
+        "Relational Truth — the squares differ only in their relation to the shadow.",
+      ],
+      correct: 1,
+      feedback: "Observer-Dependency is the primary lesson: your visual cortex co-creates what you 'see'.",
+    },
+    {
+      q: "Recursive Insight (Pillar 6) is best described as…",
+      options: [
+        "Repeating the same experiment to check results.",
+        "Using fractals in artistic design.",
+        "Applying Alt Perceps to itself to unlock deeper understanding.",
+        "Going back to basics when a theory fails.",
+      ],
+      correct: 2,
+      feedback: "Recursive Insight: each loop of self-application reveals a deeper layer of understanding.",
+    },
+  ];
+
+  let current = 0, score = 0, answered = false;
+  const qEl = document.getElementById('quiz-question');
+  const opEl = document.getElementById('quiz-options');
+  const fbEl = document.getElementById('quiz-feedback');
+  const nextBtn = document.getElementById('quiz-next');
+  const counterEl = document.getElementById('quiz-counter');
+  const progressEl = document.getElementById('quiz-progress');
+  const mainEl = document.getElementById('quiz-main');
+  const scoreEl = document.getElementById('quiz-score-screen');
+  const finalScoreEl = document.getElementById('quiz-final-score');
+  const finalMsgEl = document.getElementById('quiz-final-msg');
+  const restartBtn = document.getElementById('quiz-restart');
+
+  function load(idx) {
+    answered = false;
+    const q = questions[idx];
+    counterEl.textContent = `Question ${idx+1} of ${questions.length}`;
+    progressEl.style.width = `${(idx / questions.length) * 100}%`;
+    qEl.textContent = q.q;
+    fbEl.textContent = '';
+    nextBtn.style.display = 'none';
+    opEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        if (i === q.correct) {
+          btn.classList.add('correct'); score++;
+          fbEl.style.color = '#4ade80';
+        } else {
+          btn.classList.add('incorrect');
+          opEl.children[q.correct].classList.add('correct');
+          fbEl.style.color = '#f87171';
+        }
+        fbEl.textContent = q.feedback;
+        opEl.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+        nextBtn.style.display = 'inline-flex';
+      });
+      opEl.appendChild(btn);
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    current++;
+    if (current < questions.length) {
+      load(current);
+    } else {
+      mainEl.style.display = 'none';
+      scoreEl.style.display = 'block';
+      finalScoreEl.textContent = `${score}/${questions.length}`;
+      progressEl.style.width = '100%';
+      const msgs = [
+        "Keep exploring — every frame you discover enriches your world.",
+        "Good start! Dive deeper into the pillars to sharpen your perception.",
+        "Solid understanding! You're shifting frames with confidence.",
+        "Excellent! You're navigating multi-frame reality with ease.",
+        "Perfect! You have fully internalized Alternative Perceptions.",
+      ];
+      finalMsgEl.textContent = msgs[score];
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    current = 0; score = 0;
+    scoreEl.style.display = 'none';
+    mainEl.style.display = 'block';
+    load(0);
+  });
+
+  load(0);
+})();
+
+/* ================================================================
+   MANIFESTO CANVAS — aurora-like background
+================================================================ */
+(function manifestoCanvas() {
+  const canvas = document.getElementById('manifesto-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+  function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+  window.addEventListener('resize', resize); resize();
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) {
+      const x = W * (0.1 + i * 0.2 + Math.sin(t + i) * 0.08);
+      const y = H * (0.5 + Math.cos(t * 1.3 + i) * 0.25);
+      const r = W * (.25 + Math.sin(t*.5+i)*.08);
+      const hue = 220 + i * 30 + Math.sin(t*.7)*20;
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0, `hsla(${hue},90%,65%,.18)`);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    }
+    t += 0.006;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
